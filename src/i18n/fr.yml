@@ -257,6 +257,8 @@ commands:
       options:
         name:
           name: nom
+      not_staff:
+        title: ❌ Erreur
   user:
     create:
       name: Créer un ticket pour un membre
