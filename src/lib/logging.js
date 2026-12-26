@@ -13,6 +13,8 @@ const uuidRegex = /[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F
 
 const exists = thing => typeof thing === 'string' ? thing.length > 0 : thing !== null && thing !== undefined;
 
+const truncate = (string, max) => string.length > max ? string.substring(0, max - 4) + '...\n' : string;
+
 const arrToObj = obj => {
 	for (const key in obj) {
 		if (obj[key] instanceof Array && obj[key][0]?.id) {
@@ -33,10 +35,13 @@ function makeDiff({
 		if (key === 'createdAt') continue; // object-diffy doesn't like dates
 		const from = exists(diff[key].from) ? `- ${String(diff[key].from).replace(/\n/g, '\\n')}\n` : '';
 		const to = exists(diff[key].to) ? `+ ${String(diff[key].to).replace(/\n/g, '\\n')}\n` : '';
+		let content = cleanCodeBlockContent(from + to);
+		// embed field values are limited to 1024 characters
+		if (content.length > 1000) content = [from, to].map(line => truncate(cleanCodeBlockContent(line), 500)).join('');
 		fields.push({
 			inline: true,
 			name: key.replace(uuidRegex, $1 => $1.split('-')[0]),
-			value: `\`\`\`diff\n${cleanCodeBlockContent(from + to)}\n\`\`\``,
+			value: `\`\`\`diff\n${content}\n\`\`\``,
 		});
 	}
 	return fields;
